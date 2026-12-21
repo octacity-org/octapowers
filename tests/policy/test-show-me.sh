@@ -3,7 +3,6 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 show_me="$repo_root/skills/show-me/SKILL.md"
-router="$repo_root/skills/using-octapowers/SKILL.md"
 brainstorming="$repo_root/skills/brainstorming/SKILL.md"
 companion="$repo_root/skills/brainstorming/visual-companion.md"
 readme="$repo_root/README.md"
@@ -55,7 +54,6 @@ assert_contains "$show_me" "Validate Mermaid syntax"
 assert_contains "$show_me" "[interactive visual companion](../brainstorming/visual-companion.md)"
 assert_not_contains "$show_me" "Bash(open"
 
-assert_contains "$router" 'Visualization explicitly requested: use `show-me`.'
 assert_contains "$brainstorming" 'invoke `show-me`'
 assert_not_contains "$brainstorming" "[visual-companion.md](visual-companion.md)"
 assert_contains "$companion" 'Read this guide only after `show-me` selects an interactive browser artifact.'

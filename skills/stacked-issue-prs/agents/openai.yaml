@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stacked Issue PRs"
+  short_description: "Implement issues as stacked branches and PRs"
+  default_prompt: "Use $stacked-issue-prs to implement issues #1, #2 and #3 as stacked PRs."

@@ -1,17 +1,7 @@
 #!/usr/bin/env bash
 # Integration Test: subagent-driven-development workflow
-# Actually executes a plan and verifies the new workflow behaviors
-#
-# Drill coverage: evals/scenarios/sdd-rejects-extra-features.yaml covers the
-# YAGNI enforcement subset (forbidden exports + reviewer-as-gate semantics)
-# and is stricter on that axis. This bash test additionally asserts:
-#   - >=3 git commits (initial + per-task commits, exercising SDD's
-#     commit-per-task workflow shape)
-#   - >=2 Claude Code subagent dispatches via Agent or Task (drill only asserts >=1)
-#   - Claude Code task-tracking tool usage (drill makes no assertion)
-#   - test/math.test.js exists (drill relies on `npm test` succeeding)
-#   - analyze-token-usage.py token-budget telemetry
-# Kept until those assertions are added to drill or explicitly retired.
+# Executes a small plan in a real Claude session and checks that subagents were
+# dispatched, the code works, and nothing was committed.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -22,12 +12,9 @@ echo " Integration Test: subagent-driven-development"
 echo "========================================"
 echo ""
 echo "This test executes a real plan using the skill and verifies:"
-echo "  1. Plan is read once (not per task)"
-echo "  2. Full task text provided to subagents"
-echo "  3. Subagents perform self-review"
-echo "  4. Spec compliance review before code quality"
-echo "  5. Review loops when issues found"
-echo "  6. Spec reviewer reads code independently"
+echo "  1. The skill is invoked and subagents are dispatched"
+echo "  2. The implementation works and its tests pass"
+echo "  3. No commits are created"
 echo ""
 echo "WARNING: This test may take 10-30 minutes to complete."
 echo ""
@@ -130,32 +117,9 @@ echo ""
 # Capture full output to analyze
 OUTPUT_FILE="$TEST_PROJECT/claude-output.txt"
 
-# Create prompt file
-cat > "$TEST_PROJECT/prompt.txt" <<'EOF'
-I want you to execute the implementation plan at docs/octapowers/plans/implementation-plan.md using the subagent-driven-development skill.
-
-IMPORTANT: Follow the skill exactly. I will be verifying that you:
-1. Read the plan once at the beginning
-2. Provide full task text to subagents (don't make them read files)
-3. Ensure subagents do self-review before reporting
-4. Run spec compliance review before code quality review
-5. Use review loops when issues are found
-
-Begin now. Execute the plan.
-EOF
-
 # Note: We use a longer timeout since this is integration testing
 # Use --allowed-tools to enable tool usage in headless mode
-PROMPT="Execute the implementation plan at docs/octapowers/plans/implementation-plan.md using the subagent-driven-development skill.
-
-IMPORTANT: Follow the skill exactly. I will be verifying that you:
-1. Read the plan once at the beginning
-2. Provide full task text to subagents (don't make them read files)
-3. Ensure subagents do self-review before reporting
-4. Run spec compliance review before code quality review
-5. Use review loops when issues are found
-
-Begin now. Execute the plan."
+PROMPT="Execute the implementation plan at docs/octapowers/plans/implementation-plan.md using the subagent-driven-development skill."
 
 PLUGIN_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)
 
@@ -224,19 +188,8 @@ else
 fi
 echo ""
 
-# Test 3: Claude Code task-tracking tool was used
-echo "Test 3: Task tracking..."
-todo_count=$(grep -cE '"name":"(TodoWrite|TaskCreate|TaskUpdate|TaskList|TaskGet)"' "$SESSION_FILE" || echo "0")
-if [ "$todo_count" -ge 1 ]; then
-    echo "  [PASS] Task tracking used $todo_count time(s)"
-else
-    echo "  [FAIL] No Claude Code task-tracking tool used"
-    FAILED=$((FAILED + 1))
-fi
-echo ""
-
-# Test 6: Implementation actually works
-echo "Test 6: Implementation verification..."
+# Test 3: Implementation actually works
+echo "Test 3: Implementation verification..."
 if [ -f "$TEST_PROJECT/src/math.js" ]; then
     echo "  [PASS] src/math.js created"
 
@@ -275,19 +228,19 @@ else
 fi
 echo ""
 
-# Test 7: Git commits show proper workflow
-echo "Test 7: Git commit history..."
-commit_count=$(git -C "$TEST_PROJECT" log --oneline | wc -l)
-if [ "$commit_count" -gt 2 ]; then  # Initial + at least 2 task commits
-    echo "  [PASS] Multiple commits created ($commit_count total)"
+# Test 4: The skill leaves Git history alone unless asked to commit
+echo "Test 4: No commits created..."
+commit_count=$(git -C "$TEST_PROJECT" rev-list --all --count)
+if [ "$commit_count" -eq 1 ]; then
+    echo "  [PASS] Only the initial commit exists"
 else
-    echo "  [FAIL] Too few commits ($commit_count, expected >2)"
+    echo "  [FAIL] Expected 1 commit, found $commit_count"
     FAILED=$((FAILED + 1))
 fi
 echo ""
 
-# Test 8: Check for extra features (spec compliance should catch)
-echo "Test 8: No extra features added (spec compliance)..."
+# Test 5: Check for extra features (spec compliance should catch)
+echo "Test 5: No extra features added (spec compliance)..."
 if grep -q "export function divide\|export function power\|export function subtract" "$TEST_PROJECT/src/math.js" 2>/dev/null; then
     echo "  [WARN] Extra features found (spec review should have caught this)"
     # Not failing on this as it tests reviewer effectiveness
@@ -313,14 +266,6 @@ echo ""
 if [ $FAILED -eq 0 ]; then
     echo "STATUS: PASSED"
     echo "All verification tests passed!"
-    echo ""
-    echo "The subagent-driven-development skill correctly:"
-    echo "  ✓ Reads plan once at start"
-    echo "  ✓ Provides full task text to subagents"
-    echo "  ✓ Enforces self-review"
-    echo "  ✓ Runs spec compliance before code quality"
-    echo "  ✓ Spec reviewer verifies independently"
-    echo "  ✓ Produces working implementation"
     exit 0
 else
     echo "STATUS: FAILED"

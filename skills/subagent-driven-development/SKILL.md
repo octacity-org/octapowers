@@ -1,11 +1,13 @@
 ---
 name: subagent-driven-development
-description: Execute delegated development work with subagents only when the user explicitly requests subagent-driven development or invokes this skill by name. Do not trigger for generic delegation, parallel-agent requests, large tasks, ambitious work, or independent task structure.
+description: Delegate work to one or more subagents, in parallel or in sequence, only when the user explicitly requests subagents, parallel agents, delegation, or subagent-driven development. Do not trigger for large tasks, ambitious work, multiple failures, or independent task structure.
 ---
 
 # Subagent-Driven Development
 
-Use subagents only because the user explicitly selected this workflow. The main agent remains responsible for scope, context, integration, verification, and the final result.
+Do not prefer multiple agents or subagents unless the user explicitly mentions it. Do not infer permission from task size or potential speed gains.
+
+The main agent remains responsible for scope, context, integration, verification, and the final result.
 
 ## Main-Agent Responsibility
 
@@ -23,7 +25,9 @@ Do not expect a subagent to reconstruct unstated intent. If the main agent canno
 
 ## Dispatch
 
-Delegate one bounded outcome per subagent. Parallelize only assignments that can proceed without conflicting writes or unresolved sequential dependencies.
+Split the work into concrete outcomes and delegate one bounded outcome per subagent. Assign non-overlapping ownership of files or responsibilities.
+
+Parallelize only assignments that can proceed without shared state, conflicting writes, or unresolved sequential dependencies. Keep coupled work with one agent or sequence it. Do not parallelize exploratory tasks when agents would investigate the same unknown root cause.
 
 Tell every implementation subagent:
 
@@ -35,7 +39,7 @@ Tell every implementation subagent:
 
 The main agent owns all Git history. Do not create per-task commits.
 
-Use the prompt templates in this directory when they fit, but rewrite them to match the actual task rather than filling them mechanically.
+For implementing a written plan, use the prompt templates in this directory when they fit, but rewrite them to match the actual task rather than filling them mechanically.
 
 ## Coordination
 

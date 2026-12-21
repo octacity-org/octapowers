@@ -20,13 +20,13 @@ fail() {
   exit 1
 }
 
-mkdir -p "$SKILLS_DIR/unrelated-skill" "$SKILLS_DIR/using-superpowers" "$(dirname "$CODEX_CONFIG")" "$(dirname "$ZED_AGENTS")"
+mkdir -p "$SKILLS_DIR/unrelated-skill" "$SKILLS_DIR/old-router" "$(dirname "$CODEX_CONFIG")" "$(dirname "$ZED_AGENTS")"
 printf '%s\n' "keep me" >"$SKILLS_DIR/unrelated-skill/SKILL.md"
-printf '%s\n' "old router" >"$SKILLS_DIR/using-superpowers/SKILL.md"
-printf '%s\n' "using-superpowers" >"$SKILLS_DIR/.octapowers-managed"
+printf '%s\n' "old router" >"$SKILLS_DIR/old-router/SKILL.md"
+printf '%s\n' "old-router" >"$SKILLS_DIR/.octapowers-managed"
 printf '%s\n' 'model = "test-model"' >"$CODEX_CONFIG"
 printf '%s\n' "Keep this Zed instruction." '<!-- octapowers-zed:start -->' \
-  'For software-development work, invoke the `using-superpowers` skill before acting.' \
+  'For software-development work, invoke the `old-router` skill before acting.' \
   '<!-- octapowers-zed:end -->' >"$ZED_AGENTS"
 
 OCTAPOWERS_ZED_SKILLS_DIR="$SKILLS_DIR" \
@@ -42,7 +42,7 @@ cmp -s "$REPO_ROOT/skills/brainstorming/SKILL.md" "$SKILLS_DIR/brainstorming/SKI
   fail "copied skill matches the repository"
 [[ -f "$SKILLS_DIR/unrelated-skill/SKILL.md" ]] ||
   fail "preserves unrelated skills"
-[[ ! -e "$SKILLS_DIR/using-superpowers" ]] ||
+[[ ! -e "$SKILLS_DIR/old-router" ]] ||
   fail "removes the previously managed router name"
 grep -Fq 'model = "test-model"' "$CODEX_CONFIG" ||
   fail "preserves existing Codex configuration"
@@ -50,7 +50,7 @@ grep -Fq "Keep this Zed instruction." "$ZED_AGENTS" ||
   fail "preserves existing Zed instructions"
 grep -Fq 'invoke the `using-octapowers` skill before acting' "$ZED_AGENTS" ||
   fail "adds the Zed router instruction"
-! grep -Fq 'invoke the `using-superpowers` skill before acting' "$ZED_AGENTS" ||
+! grep -Fq 'invoke the `old-router` skill before acting' "$ZED_AGENTS" ||
   fail "replaces the old Zed router instruction"
 
 expected_skill_count="$(

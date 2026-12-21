@@ -10,16 +10,13 @@ executing="$repo_root/skills/executing-plans/SKILL.md"
 subagents="$repo_root/skills/subagent-driven-development/SKILL.md"
 worktrees="$repo_root/skills/using-git-worktrees/SKILL.md"
 writing_skills="$repo_root/skills/writing-skills/SKILL.md"
-parallel_agents="$repo_root/skills/dispatching-parallel-agents/SKILL.md"
 finishing="$repo_root/skills/finishing-a-development-branch/SKILL.md"
-receiving_review="$repo_root/skills/receiving-code-review/SKILL.md"
-requesting_review="$repo_root/skills/requesting-code-review/SKILL.md"
+code_review="$repo_root/skills/handling-code-review/SKILL.md"
 debugging="$repo_root/skills/systematic-debugging/SKILL.md"
 verification="$repo_root/skills/verification-before-completion/SKILL.md"
 defense="$repo_root/skills/systematic-debugging/defense-in-depth.md"
 implementer="$repo_root/skills/subagent-driven-development/implementer-prompt.md"
 task_reviewer="$repo_root/skills/subagent-driven-development/task-reviewer-prompt.md"
-code_reviewer="$repo_root/skills/requesting-code-review/code-reviewer.md"
 
 assert_contains() {
   local file="$1"
@@ -65,11 +62,13 @@ assert_contains "$router" "Remove only scaffolding, dead branches, redundant wra
 assert_contains "$router" "Never modify, revert, or delete pre-existing user work merely to reduce the diff."
 assert_contains "$router" "fewer concepts and a smaller maintenance surface"
 assert_contains "$router" "Create a written design or implementation plan only when the user explicitly requests that artifact or gated workflow."
-assert_contains "$router" 'Invoking `brainstorming` by name without requesting a document selects exploratory brainstorming'
 assert_contains "$router" "create any useful internal spec or plan privately and keep moving"
-assert_contains "$router" "Subagent-driven development, parallel-agent dispatch, and worktrees: use only when the user explicitly requests them."
-assert_contains "$router" "Code review: perform proportional self-review"
-assert_contains "$router" "Branch finishing: use only when the user explicitly asks"
+assert_contains "$router" "Do not prefer multiple agents or subagents unless the user explicitly mentions it."
+assert_contains "$router" "Answer a question with an answer, not an action."
+assert_contains "$router" "is still a request"
+assert_contains "$router" "A request to review a pull request authorizes the merge"
+assert_contains "$router" "Approval covers only the action approved."
+assert_contains "$router" "Create worktrees or finish a branch (merge, push, open a PR, discard) only when the user explicitly asks."
 assert_contains "$router" 'explicitly asks to remember a project-specific instruction'
 assert_contains "$router" 'closest applicable `AGENTS.md`'
 assert_contains "$router" 'create `AGENTS.md` at the repository root'
@@ -100,15 +99,12 @@ assert_contains "$executing" 'Use `using-git-worktrees` only when the user expli
 assert_contains "$executing" "Investigate ordinary test failures"
 assert_contains "$router" "A written design is prerequisite only when unresolved product or architectural decisions require it."
 assert_contains "$defense" "Each additional check needs a distinct invariant, trust boundary, or independently reachable path."
-assert_contains "$code_reviewer" "Unstaged changes:"
-assert_contains "$code_reviewer" "Staged changes:"
 assert_not_contains "$defense" "Validate at EVERY layer"
 assert_not_contains "$implementer" "SKILL.md Model Selection"
 assert_not_contains "$task_reviewer" "SKILL.md Model Selection"
 assert_not_contains "$implementer" "full suite once before reporting"
-assert_not_contains "$code_reviewer" "git worktree add"
-assert_contains "$subagents" "only when the user explicitly requests subagent-driven development"
-assert_contains "$subagents" "Do not trigger for generic delegation, parallel-agent requests"
+assert_contains "$subagents" "only when the user explicitly requests subagents, parallel agents, delegation, or subagent-driven development"
+assert_contains "$subagents" "Do not prefer multiple agents or subagents unless the user explicitly mentions it."
 assert_contains "$subagents" "Do not create per-task commits."
 assert_contains "$worktrees" "only when the user explicitly requests a worktree"
 assert_contains "$worktrees" "Detect existing isolation before creating anything."
@@ -119,13 +115,12 @@ assert_contains "$worktrees" "Follow project instructions and existing lockfiles
 assert_contains "$worktrees" "Run the project's focused baseline verification"
 assert_contains "$brainstorming" 'invoke `show-me`'
 assert_contains "$writing_skills" "Do not require subagent pressure testing for every edit."
-assert_contains "$parallel_agents" "only when the user explicitly requests parallel agents or delegation"
-assert_contains "$parallel_agents" "Assign non-overlapping ownership"
+assert_contains "$subagents" "Assign non-overlapping ownership"
 assert_contains "$finishing" "only when the user explicitly asks to finish a branch workflow"
 assert_contains "$finishing" "Ask only when the requested outcome is ambiguous"
-assert_contains "$receiving_review" "Clarify only the items whose ambiguity blocks correct implementation"
-assert_contains "$requesting_review" "Perform a focused self-review by default"
-assert_contains "$requesting_review" "Dispatch an independent reviewer or subagent only when the user explicitly requests one"
+assert_contains "$code_review" "Clarify only the items whose ambiguity blocks correct implementation"
+assert_contains "$code_review" "Perform a focused self-review by default"
+assert_contains "$code_review" "Dispatch an independent reviewer or subagent only when the user explicitly requests one"
 assert_contains "$debugging" "Add a regression test when practical"
 assert_contains "$debugging" "Repeated failed hypotheses"
 assert_contains "$verification" "Do not claim more than current evidence proves."
@@ -144,10 +139,10 @@ assert_not_contains "$brainstorming" "This applies to EVERY project"
 assert_not_contains "$plans" "Each step is one action (2-5 minutes)"
 assert_not_contains "$executing" "REQUIRED SUB-SKILL"
 assert_not_contains "$subagents" "Commit your work"
-assert_not_contains "$parallel_agents" "Real-World Impact"
+assert_not_contains "$subagents" "Real-World Impact"
 assert_not_contains "$finishing" "present exactly these 4 options"
-assert_not_contains "$receiving_review" "ANY gratitude expression"
-assert_not_contains "$requesting_review" "After each task in subagent-driven development"
+assert_not_contains "$code_review" "ANY gratitude expression"
+assert_not_contains "$code_review" "After each task in subagent-driven development"
 assert_not_contains "$debugging" "You MUST complete each phase"
 assert_not_contains "$debugging" "First-time fix rate: 95%"
 assert_not_contains "$worktrees" "Announce at start"
@@ -157,6 +152,7 @@ assert_not_contains "$verification" "Skip any step = lying"
 assert_not_contains "$tdd" "npm test"
 assert_not_contains "$tdd" "Sunk cost fallacy"
 
+assert_word_count_at_most "$router" 550
 assert_word_count_at_most "$verification" 350
 assert_word_count_at_most "$tdd" 650
 assert_word_count_at_most "$worktrees" 500
@@ -165,5 +161,13 @@ if grep -R -E -n --exclude-dir=.git 'docs/superpowers|\.superpowers|Superpowers|
   echo "FAIL: stale Superpowers reference under skills/" >&2
   exit 1
 fi
+
+for removed in dispatching-parallel-agents requesting-code-review receiving-code-review; do
+  [[ ! -e "$repo_root/skills/$removed" ]] || { echo "FAIL: merged skill still exists: $removed" >&2; exit 1; }
+  if grep -R -n -F "$removed" "$repo_root/skills" "$repo_root/README.md"; then
+    echo "FAIL: stale reference to merged skill $removed" >&2
+    exit 1
+  fi
+done
 
 echo "PASS: proportional workflow policy"

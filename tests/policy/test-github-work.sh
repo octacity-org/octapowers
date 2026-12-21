@@ -6,7 +6,7 @@ inspect="$repo_root/skills/inspecting-github-work/SKILL.md"
 create="$repo_root/skills/creating-github-work/SKILL.md"
 fix="$repo_root/skills/fixing-github-work/SKILL.md"
 review="$repo_root/skills/reviewing-github-pr/SKILL.md"
-router="$repo_root/skills/using-octapowers/SKILL.md"
+stacked="$repo_root/skills/stacked-issue-prs/SKILL.md"
 readme="$repo_root/README.md"
 
 fail() {
@@ -63,7 +63,7 @@ assert_contains "$fix" '“Fix” alone does not authorize publication.'
 assert_contains "$fix" '“Fix and push” authorizes pushing only the scoped change.'
 assert_contains "$fix" "Do not resolve conversations or post comments unless requested"
 assert_contains "$fix" "verification-before-completion"
-assert_contains "$fix" "requesting-code-review"
+assert_contains "$fix" "handling-code-review"
 assert_contains "$fix" "## Human-Readable GitHub Updates"
 assert_contains "$fix" "easy to understand without sacrificing technical accuracy"
 assert_contains "$fix" "Write for a reader who was not present in the agent session."
@@ -74,15 +74,26 @@ assert_contains "$review" "file by file"
 assert_contains "$review" "surrounding code"
 assert_contains "$review" "changed lines"
 assert_contains "$review" "head commit"
-assert_contains "$review" "only when the user explicitly asks"
+assert_contains "$review" "exactly one of two outcomes"
+assert_contains "$review" "**Green:** approve and merge."
+assert_contains "$review" "**Red:** request changes."
+assert_contains "$review" "--match-head-commit"
+assert_contains "$review" "Do not bypass"
+assert_contains "$review" "If the repository has no CI checks, run its tests yourself before going green."
+assert_not_contains "$review" "only when the user explicitly asks"
+assert_not_contains "$review" "findings remain local"
+# An unquoted " #" starts a YAML comment and silently truncates the description.
+if sed -n '/^description:/p' "$review" | grep -Fq ' #'; then
+  fail "description in $review is truncated by an unquoted ' #'"
+fi
+assert_not_contains "$inspect" "whether a PR's code is correct, use"
 assert_contains "$review" "line-specific comments"
 assert_contains "$review" "Do not invent findings"
 assert_contains "$review" "plain language"
 
-assert_contains "$router" 'GitHub issue or pull-request inspection: use `inspecting-github-work`.'
-assert_contains "$router" 'Creating a GitHub issue or pull request: use `creating-github-work`.'
-assert_contains "$router" 'Implementing work from a GitHub issue or pull request: use `fixing-github-work`.'
-assert_contains "$router" 'Reviewing a GitHub pull request file by file: use `reviewing-github-pr`.'
+assert_contains "$stacked" "name: stacked-issue-prs"
+assert_contains "$stacked" "It does not authorize merging, force-pushing"
+assert_contains "$readme" '`stacked-issue-prs`'
 assert_contains "$readme" '`inspecting-github-work`'
 assert_contains "$readme" '`creating-github-work`'
 assert_contains "$readme" '`fixing-github-work`'

@@ -2,7 +2,6 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-router="$repo_root/skills/using-octapowers/SKILL.md"
 security="$repo_root/skills/security-review/SKILL.md"
 security_metadata="$repo_root/skills/security-review/agents/openai.yaml"
 performance="$repo_root/skills/performance-investigation/SKILL.md"
@@ -27,9 +26,6 @@ assert_word_count_at_most() {
     exit 1
   fi
 }
-
-assert_contains "$router" 'Security-sensitive implementation, an explicit security assessment, or a targeted security property: use `security-review`.'
-assert_contains "$router" 'Performance problems, explicit optimization work, or a specific metric target: use `performance-investigation`.'
 
 assert_contains "$security" "name: security-review"
 assert_contains "$security" "Targeted analysis:"

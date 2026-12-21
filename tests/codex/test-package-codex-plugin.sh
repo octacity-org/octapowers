@@ -153,8 +153,6 @@ assert_contains "$archive_paths" ".codex-plugin/plugin.json" "archive includes C
 assert_contains "$archive_paths" "skills/brainstorming/SKILL.md" "archive includes skills"
 assert_contains "$archive_paths" "skills/language-style/agents/openai.yaml" "archive includes repository-owned OpenAI skill metadata"
 assert_not_matches "$archive_paths" "^skills/brainstorming/agents/openai.yaml$" "archive does not synthesize unnecessary skill metadata"
-assert_contains "$archive_paths" "assets/app-icon.png" "archive includes app icon"
-assert_contains "$archive_paths" "assets/superpowers-small.svg" "archive includes composer icon"
 
 manifest_summary="$(read_archive_file "$archive" .codex-plugin/plugin.json | python3 -c 'import json,sys; data=json.load(sys.stdin); print("\t".join([data["name"], data["version"], data["skills"], str(data.get("hooks"))]))')"
 expected_manifest_summary="$(git -C "$REPO_ROOT" show HEAD:.codex-plugin/plugin.json | python3 -c 'import json,sys; data=json.load(sys.stdin); print("\t".join([data["name"], data["version"], data["skills"], str(data.get("hooks"))]))')"

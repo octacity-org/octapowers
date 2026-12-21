@@ -1,10 +1,10 @@
 # Octapowers
 
-Octapowers is an independent fork of [Superpowers](https://github.com/obra/superpowers) 6.1.1 for the Octacity community. It provides a proportional software-development workflow for Codex, Claude Code, Antigravity, OpenCode, and Codebuff/Freebuff.
+Octapowers provides a proportional software-development workflow for Codex, Claude Code, Antigravity, OpenCode, and Codebuff/Freebuff.
 
 It keeps systematic debugging, test-driven development, verification, code review, worktrees, and agent-driven execution while avoiding mandatory specs and written plans for ordinary implementation work.
 
-Octapowers does not track Superpowers upstream. Its workflow, releases, and future development are maintained independently under [`octacity-org/octapowers`](https://github.com/octacity-org/octapowers).
+Octapowers is maintained by Octacity under [`octacity-org/octapowers`](https://github.com/octacity-org/octapowers).
 
 ## Supported coding agents
 
@@ -110,9 +110,10 @@ Large or ambitious requests do not automatically create written artifacts or app
 - `brainstorming`: conversational exploration or opt-in written design
 - `show-me`: explicit, focused visual explanations
 - `inspecting-github-work`: read-only issue and pull-request orientation
-- `reviewing-github-pr`: file-by-file PR review, with optional GitHub submission and inline comments
+- `reviewing-github-pr`: file-by-file PR review that ends by approving and merging, or requesting changes
 - `creating-github-work`: evidence-based issue and pull-request creation
 - `fixing-github-work`: scoped implementation from issues and pull requests
+- `stacked-issue-prs`: several issues implemented as one stacked pull request each
 - `language-style`: compact, project-compatible conventions for supported languages
 - `simplify`: clearer implementations and behavior-preserving refactoring
 - `writing-plans`: opt-in written implementation plans
@@ -121,10 +122,8 @@ Large or ambitious requests do not automatically create written artifacts or app
 - `performance-investigation`
 - `test-driven-development`
 - `verification-before-completion`
-- `requesting-code-review`
-- `receiving-code-review`
-- `dispatching-parallel-agents`
-- `subagent-driven-development`
+- `handling-code-review`: self-review, requested independent review, and responding to feedback
+- `subagent-driven-development`: subagents and parallel agents, only when explicitly requested
 - `executing-plans`
 - `using-git-worktrees`
 - `finishing-a-development-branch`
@@ -150,6 +149,6 @@ tests/policy/test-proportional-workflow.sh
 
 The repository also contains Codex packaging tests, Claude Code integration tests, shell lint checks, and brainstorming companion tests.
 
-## License and attribution
+## License
 
-Octapowers is an independent fork of Jesse Vincent's Superpowers 6.1.1. It is maintained by Octacity and remains available under the MIT License. See [LICENSE](LICENSE).
+Octapowers is available under the MIT License. See [LICENSE](LICENSE) for the copyright notice.
